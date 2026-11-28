@@ -48,6 +48,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/auth/inscription", "/api/auth/connexion").permitAll()
                 .requestMatchers("/h2-console/**", "/error").permitAll()
                 .requestMatchers("/api/personnel/**").hasRole("GERANT")
+                .requestMatchers(HttpMethod.GET, "/api/salles/**", "/api/equipements/**").authenticated()
+                .requestMatchers("/api/salles/**", "/api/equipements/**").hasRole("GERANT")
+                .requestMatchers("/api/reservations/**").hasRole("CLIENT")
                 .anyRequest().authenticated())
             .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();
