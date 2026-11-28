@@ -28,7 +28,7 @@ The browser calls `/api/...` on port 3000, and Next.js forwards those requests t
 BACKEND_URL=http://localhost:9090 npm run dev
 ```
 
-> The backend uses an in-memory H2 database: rooms, accounts and bookings are wiped every time it restarts.
+> The backend uses MySQL/MariaDB (`calma_workspace` database, created automatically; XAMPP by default: `root` with no password). Data is kept between restarts. Without MySQL, start the backend with `./mvnw spring-boot:run -Dspring-boot.run.profiles=h2` (in-memory database, wiped on shutdown).
 
 ## Customizing
 
