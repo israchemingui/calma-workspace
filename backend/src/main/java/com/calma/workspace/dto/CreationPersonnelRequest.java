@@ -3,7 +3,11 @@ package com.calma.workspace.dto;
 import com.calma.workspace.entity.enums.Role;
 import jakarta.validation.constraints.*;
 
-/** Création d'un compte agent par le gérant (US1.3). */
+/**
+ * DTO de création d'un compte agent par le gérant (Ticket Jira : CWP-3 / US1.3).
+ *
+ * @author Eya Kilani
+ */
 public record CreationPersonnelRequest(
         @NotBlank @Size(max = 50) String nom,
         @NotBlank @Size(max = 50) String prenom,

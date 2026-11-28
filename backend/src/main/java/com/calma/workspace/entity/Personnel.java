@@ -8,7 +8,9 @@ import lombok.Setter;
 
 /**
  * Membre du personnel du centre : gérant, agent de suivi ou agent de paiement.
- * Les comptes agents sont créés par un gérant qui leur attribue un rôle (US1.3).
+ * Les comptes agents sont créés par un gérant qui leur attribue un rôle (Ticket Jira : CWP-3 / US1.3).
+ *
+ * @author Eya Kilani
  */
 @Entity
 @Table(name = "personnel")
