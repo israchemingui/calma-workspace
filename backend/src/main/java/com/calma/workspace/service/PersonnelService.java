@@ -16,7 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/** Gestion des comptes du personnel par le gérant (US1.3). */
+/**
+ * Service métier pour la gestion des comptes du personnel par le gérant (Ticket Jira : CWP-3 / US1.3).
+ *
+ * @author Eya Kilani
+ */
 @Service
 @RequiredArgsConstructor
 public class PersonnelService {
