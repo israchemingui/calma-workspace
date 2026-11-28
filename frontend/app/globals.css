@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/*
+ * Palette et typographie du site.
+ * Pour changer une couleur, modifiez-la ici : toutes les classes Tailwind
+ * associées (bg-canvas, text-ink, text-muted...) suivent automatiquement.
+ */
+@theme {
+  --color-canvas: #f5f5f5; /* fond principal, blanc cassé */
+  --color-ink: #1f1f1f; /* texte principal et boutons noirs */
+  --color-ink-soft: #262626; /* sections sombres */
+  --color-muted: #6b6b6b; /* texte secondaire */
+  --color-line: #e2e2e2; /* bordures fines */
+
+  /* Police définie dans app/layout.js (next/font) */
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* Focus visible et cohérent sur tous les éléments interactifs */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* Apparition en fondu vers le haut au défilement (voir components/Reveal.js) */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 700ms ease,
+    transform 700ms ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Barres de défilement masquées pour les carrousels (le défilement reste possible) */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
