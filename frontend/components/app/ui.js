@@ -4,15 +4,21 @@
 
 import { input, label as labelClass } from "@/lib/styles";
 
-export function Field({ label, as = "input", className = "", children, ...props }) {
+export function Field({ label, as = "input", className = "", error, children, ...props }) {
   const Tag = as;
-  const cls = as === "textarea" ? input.replace("rounded-full", "rounded-3xl") : input;
+  const baseCls = as === "textarea" ? input.replace("rounded-full", "rounded-3xl") : input;
+  const cls = error ? `${baseCls} border-red-400 focus:border-red-600` : baseCls;
   return (
     <label className={`block ${className}`}>
       <span className={labelClass}>{label}</span>
-      <Tag className={cls} {...props}>
+      <Tag className={cls} aria-invalid={error ? "true" : undefined} {...props}>
         {children}
       </Tag>
+      {error && (
+        <span role="alert" className="mt-1.5 block text-xs font-medium text-red-600">
+          {error}
+        </span>
+      )}
     </label>
   );
 }
