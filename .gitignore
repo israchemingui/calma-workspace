@@ -5,3 +5,7 @@
 .DS_Store
 Thumbs.db
 ~$*
+# Local MySQL config
+backend/src/main/resources/application-local.properties
+# Maven cache
+.m2/
