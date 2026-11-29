@@ -14,8 +14,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Crée le premier compte gérant au démarrage s'il n'en existe aucun :
- * sans lui, personne ne pourrait créer les comptes des agents (US1.3).
+ * Initialise the first manager (gerant) account at application startup if none exists.
+ * Uses the concrete {@code Personnel} entity (which extends {@code Utilisateur}).
  */
 @Slf4j
 @Component
@@ -40,8 +40,14 @@ public class InitialisationGerant implements ApplicationRunner {
                 || utilisateurRepository.existsByEmailIgnoreCase(email)) {
             return;
         }
-        personnelRepository.save(new Personnel("Gérant", "Calma", email.trim().toLowerCase(),
-                passwordEncoder.encode(motDePasse), Role.GERANT, null));
+        Personnel gerant = new Personnel(
+                "Gérant",
+                "Calma",
+                email.trim().toLowerCase(),
+                passwordEncoder.encode(motDePasse),
+                Role.GERANT,
+                null);
+        personnelRepository.save(gerant);
         log.info("Compte gérant initial créé : {}", email);
     }
 }
