@@ -12,18 +12,19 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/api/auth")
 public class AuthController {
 
     private final AuthService authService;
 
     /** US1.2 : se connecter et obtenir un jeton. */
-    @PostMapping("/api/auth/connexion")
+    @PostMapping("connexion")
     public ConnexionResponse connecter(@Valid @RequestBody ConnexionRequest req) {
         return authService.connecter(req);
     }
 
     /** US1.2 : accéder à son espace personnel. */
-    @GetMapping("/api/utilisateurs/moi")
+    @GetMapping("utilisateurs/moi")
     public UtilisateurResponse moi(@AuthenticationPrincipal Jwt jwt) {
         return authService.profil(jwt.getSubject());
     }
