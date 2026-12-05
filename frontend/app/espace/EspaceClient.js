@@ -7,6 +7,7 @@ import AppShell from "@/components/app/AppShell";
 import { Notice, Tabs } from "@/components/app/ui";
 import { api } from "@/lib/api";
 import { ROLE, TYPE_PROFIL } from "@/lib/labels";
+import { homeFor } from "@/lib/session";
 import { btnPrimary, card } from "@/lib/styles";
 import Recherche from "./Recherche";
 import MesReservations from "./MesReservations";
@@ -45,16 +46,14 @@ export default function EspaceClient() {
   );
 }
 
-/** Les agents n'ont pas encore d'écran dédié (Sprint 3). */
+const ESPACES = { GERANT: "l'espace gérant", AGENT_SUIVI: "le planning du jour", AGENT_PAIEMENT: "l'espace paiements" };
+
+/** Le personnel a son propre espace : gérant, planning (agent de suivi), paiements (agent de paiement). */
 function EspacePersonnel({ role }) {
   return (
     <div className={card}>
       <p className="text-lg font-medium">Connecté en tant que {ROLE[role]}.</p>
-      {role === "GERANT" ? (
-        <Link href="/gerant" className={`${btnPrimary} mt-6`}>Ouvrir l&apos;espace gérant</Link>
-      ) : (
-        <p className="mt-2 text-muted">L&apos;espace agent (planning du jour, paiements) arrive au Sprint 3.</p>
-      )}
+      <Link href={homeFor(role)} className={`${btnPrimary} mt-6`}>Ouvrir {ESPACES[role]}</Link>
       <div className="mt-8"><Profil /></div>
     </div>
   );

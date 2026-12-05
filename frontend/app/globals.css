@@ -62,3 +62,20 @@ body {
     transition: none;
   }
 }
+
+/* Impression d'un reçu de paiement (US4.2) : seule la zone .zone-impression est imprimée */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .zone-impression,
+  .zone-impression * {
+    visibility: visible;
+  }
+  .zone-impression {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    box-shadow: none;
+  }
+}
