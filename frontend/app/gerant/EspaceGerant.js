@@ -8,9 +8,15 @@ import { btnPrimary, card } from "@/lib/styles";
 import Salles from "./Salles";
 import Personnel from "./Personnel";
 import Equipements from "./Equipements";
+import Tarifs from "./Tarifs";
+import Occupation from "./Occupation";
+import PlanningJour from "@/components/app/PlanningJour";
 
 const TABS = [
   { value: "salles", label: "Salles" },
+  { value: "tarifs", label: "Tarifs" },
+  { value: "planning", label: "Planning du jour" },
+  { value: "occupation", label: "Occupation" },
   { value: "personnel", label: "Personnel" },
   { value: "equipements", label: "Équipements" },
 ];
@@ -30,6 +36,9 @@ export default function EspaceGerant() {
           <>
             <Tabs tabs={TABS} value={tab} onChange={setTab} />
             {tab === "salles" && <Salles />}
+            {tab === "tarifs" && <Tarifs />}
+            {tab === "planning" && <PlanningJour />}
+            {tab === "occupation" && <Occupation />}
             {tab === "personnel" && <Personnel moi={utilisateur} />}
             {tab === "equipements" && <Equipements />}
           </>

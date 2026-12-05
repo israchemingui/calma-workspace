@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Users } from "lucide-react";
 import { Badge, Empty, Field, Notice } from "@/components/app/ui";
 import { api } from "@/lib/api";
-import { HORAIRES, NATURE, TYPE_SALLE, formatHeure, natureParDefaut, todayIso } from "@/lib/labels";
+import { HORAIRES, NATURE, TYPE_SALLE, estimerPrix, formatHeure, formatMontant, natureParDefaut, todayIso } from "@/lib/labels";
 import { btnPrimary, btnSecondary, card } from "@/lib/styles";
 
 /** Critères initiaux à partir de l'URL (remplie par la barre de réservation de l'accueil). */
@@ -38,6 +38,15 @@ export default function Recherche({ initial, onReserve }) {
   const [notice, setNotice] = useState(null);
   const [loading, setLoading] = useState(false);
   const [planning, setPlanning] = useState({}); // salleId -> planning du jour
+  const [tarifs, setTarifs] = useState({}); // typeSalle -> tarif (US4.1), pour afficher le prix
+
+  useEffect(() => {
+    let actif = true;
+    api("/api/tarifs")
+      .then((t) => actif && setTarifs(Object.fromEntries(t.map((x) => [x.typeSalle, x]))))
+      .catch(() => {});
+    return () => { actif = false; };
+  }, []);
 
   // Recherche automatique si l'on arrive depuis la barre de réservation
   useEffect(() => {
@@ -86,7 +95,7 @@ export default function Recherche({ initial, onReserve }) {
       });
       setNotice({
         tone: "success",
-        text: `Réservation confirmée : ${r.salleNom}, ${new Date(r.debut).toLocaleDateString("fr-FR")} de ${formatHeure(r.debut)} à ${formatHeure(r.fin)} (${NATURE[r.nature]}).`,
+        text: `Réservation confirmée : ${r.salleNom}, ${new Date(r.debut).toLocaleDateString("fr-FR")} de ${formatHeure(r.debut)} à ${formatHeure(r.fin)} (${NATURE[r.nature]}). Montant : ${formatMontant(r.montant)}, à régler à l'accueil.`,
       });
       onReserve();
       setResultats(await rechercher(criteres));
@@ -152,6 +161,7 @@ export default function Recherche({ initial, onReserve }) {
                 </div>
                 <Badge><Users className="mr-1 h-3.5 w-3.5" aria-hidden="true" />{s.capacite} pers.</Badge>
               </div>
+              <Prix tarif={tarifs[s.type]} criteres={criteres} />
               {s.description && <p className="mt-3 text-sm text-muted">{s.description}</p>}
               {s.equipements.length > 0 && (
                 <ul className="mt-4 flex flex-wrap gap-2" aria-label="Équipements">
@@ -170,6 +180,18 @@ export default function Recherche({ initial, onReserve }) {
         </ul>
       ))}
     </div>
+  );
+}
+
+/** US4.1 : prix estimé du créneau recherché, d'après le tarif du type de salle. */
+function Prix({ tarif, criteres }) {
+  const prix = estimerPrix(tarif, criteres.journee, criteres.heureDebut, criteres.heureFin);
+  if (prix == null) return null;
+  return (
+    <p className="mt-3 text-sm">
+      <span className="text-lg font-semibold tabular-nums">{formatMontant(prix)}</span>
+      <span className="text-muted"> {criteres.journee ? "la journée" : `· ${formatMontant(tarif.tarifHoraire)} / h`}</span>
+    </p>
   );
 }
 

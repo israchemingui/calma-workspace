@@ -32,6 +32,8 @@ export function clearSession() {
 }
 
 /** Page d'accueil après connexion, selon le rôle. */
+const ACCUEIL = { GERANT: "/gerant", AGENT_SUIVI: "/suivi", AGENT_PAIEMENT: "/paiement" };
+
 export function homeFor(role) {
-  return role === "GERANT" ? "/gerant" : "/espace";
+  return ACCUEIL[role] ?? "/espace";
 }

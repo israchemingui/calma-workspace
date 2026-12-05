@@ -9,7 +9,7 @@ import static com.calma.workspace.entity.enums.NatureReservation.*;
 /**
  * Types de salles du centre, avec la plage de capacité autorisée
  * et les natures de réservation qu'ils acceptent.
- * Le tarif sera défini par type de salle au Sprint 3 (US4.1).
+ * Le tarif est défini par type de salle (US4.1, voir Tarif).
  */
 public enum TypeSalle {
     BOX_INDIVIDUEL(1, 1, EnumSet.of(REVISION_PERSONNELLE, TACHE_PERSONNELLE)),
