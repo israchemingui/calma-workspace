@@ -17,6 +17,16 @@ export default function PlanningJour() {
   const [salles, setSalles] = useState([]);
   const [planning, setPlanning] = useState(null);
   const [erreur, setErreur] = useState(null);
+  const [version, setVersion] = useState(0);
+
+  async function marquerPresence(id, present) {
+    try {
+      await api(`/api/reservations/${id}/presence?present=${present}`, { method: "PATCH" });
+      setVersion((v) => v + 1);
+    } catch (e) {
+      setErreur(e.message);
+    }
+  }
 
   // Liste des salles pour le filtre (une seule fois)
   useEffect(() => {
@@ -39,7 +49,7 @@ export default function PlanningJour() {
       })
       .catch((e) => actif && setErreur(e.message));
     return () => { actif = false; };
-  }, [date, salleId, inclureAnnulees]);
+  }, [date, salleId, inclureAnnulees, version]);
 
   return (
     <div className="space-y-6">
@@ -79,7 +89,13 @@ export default function PlanningJour() {
           ) : (
             <ul className="space-y-4">
               {planning.salles.map((s) => (
-                <SalleDuJour key={s.salleId} salle={s} ouverture={planning.ouverture} fermeture={planning.fermeture} />
+                <SalleDuJour
+                  key={s.salleId}
+                  salle={s}
+                  ouverture={planning.ouverture}
+                  fermeture={planning.fermeture}
+                  onPresence={marquerPresence}
+                />
               ))}
             </ul>
           )}
@@ -89,7 +105,7 @@ export default function PlanningJour() {
   );
 }
 
-function SalleDuJour({ salle, ouverture, fermeture }) {
+function SalleDuJour({ salle, ouverture, fermeture, onPresence }) {
   const debutJour = minutes(ouverture);
   const amplitude = minutes(fermeture) - debutJour;
   const heures = Array.from({ length: Math.floor(amplitude / 120) + 1 }, (_, i) => debutJour / 60 + i * 2);
@@ -142,11 +158,35 @@ function SalleDuJour({ salle, ouverture, fermeture }) {
                 </p>
                 <p className="text-muted">{NATURE[r.nature]} · {r.nombrePersonnes} pers. · {formatMontant(r.montant)}</p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {r.statut === "ANNULEE" ? (
                   <Badge tone="muted">{STATUT.ANNULEE}</Badge>
                 ) : (
-                  <Badge tone={r.paiement ? "success" : "neutral"}>{r.paiement ? "Payée" : "À payer"}</Badge>
+                  <>
+                    <Badge tone={r.paiement ? "success" : "neutral"}>{r.paiement ? "Payée" : "À payer"}</Badge>
+                    <button
+                      type="button"
+                      onClick={() => onPresence(r.id, true)}
+                      className={`rounded-full px-3 py-1 text-xs font-medium border transition ${
+                        r.present === true
+                          ? "border-black bg-black text-white"
+                          : "border-black/15 text-muted hover:border-black hover:text-black"
+                      }`}
+                    >
+                      Présent
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onPresence(r.id, false)}
+                      className={`rounded-full px-3 py-1 text-xs font-medium border transition ${
+                        r.present === false
+                          ? "border-black bg-black text-white"
+                          : "border-black/15 text-muted hover:border-black hover:text-black"
+                      }`}
+                    >
+                      Absent
+                    </button>
+                  </>
                 )}
               </div>
             </li>

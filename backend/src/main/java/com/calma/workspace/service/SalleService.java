@@ -3,6 +3,7 @@ package com.calma.workspace.service;
 import com.calma.workspace.dto.SalleRequest;
 import com.calma.workspace.dto.SalleResponse;
 import com.calma.workspace.entity.Equipement;
+import com.calma.workspace.entity.Notification;
 import com.calma.workspace.entity.Reservation;
 import com.calma.workspace.entity.Salle;
 import com.calma.workspace.entity.enums.StatutReservation;
@@ -11,6 +12,7 @@ import com.calma.workspace.exception.ConflitException;
 import com.calma.workspace.exception.RegleMetierException;
 import com.calma.workspace.exception.RessourceIntrouvableException;
 import com.calma.workspace.repository.EquipementRepository;
+import com.calma.workspace.repository.NotificationRepository;
 import com.calma.workspace.repository.ReservationRepository;
 import com.calma.workspace.repository.SalleRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,7 @@ public class SalleService {
 
     private final SalleRepository salleRepository;
     private final EquipementRepository equipementRepository;
+    private final NotificationRepository notificationRepository;
     private final ReservationRepository reservationRepository;
     private final ReglesReservation regles;
 
@@ -82,6 +85,15 @@ public class SalleService {
         salle.setType(req.type());
         salle.setCapacite(req.capacite());
         salle.setEquipements(resoudreEquipements(req.equipementIds()));
+
+        reservationsAVenir(salle).stream()
+                .map(r -> r.getClient().getEmail())
+                .distinct()
+                .forEach(email -> notificationRepository.save(new Notification(
+                        email,
+                        "La salle « %s » que vous avez réservée a été modifiée par le gérant."
+                                .formatted(salle.getNom()))));
+
         return SalleResponse.from(salle);
     }
 

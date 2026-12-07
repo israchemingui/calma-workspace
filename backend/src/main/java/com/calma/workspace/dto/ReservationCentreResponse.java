@@ -31,6 +31,7 @@ public record ReservationCentreResponse(
         LocalDateTime fin,
         int nombrePersonnes,
         StatutReservation statut,
+        Boolean present,
         BigDecimal montant,
         PaiementResume paiement
 ) {
@@ -47,6 +48,6 @@ public record ReservationCentreResponse(
         return new ReservationCentreResponse(r.getId(), r.getSalle().getId(), r.getSalle().getNom(),
                 r.getSalle().getType(), c.getId(), c.getPrenom() + " " + c.getNom(), c.getEmail(),
                 c.getTelephone(), r.getNature(), r.getMode(), r.getDebut(), r.getFin(), r.getNombrePersonnes(),
-                r.getStatut(), r.getMontant(), PaiementResume.from(paiement));
+                r.getStatut(), r.getPresent(), r.getMontant(), PaiementResume.from(paiement));
     }
 }

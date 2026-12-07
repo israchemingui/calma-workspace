@@ -4,6 +4,7 @@ import com.calma.workspace.dto.JournalPaiementsResponse;
 import com.calma.workspace.dto.PaiementRequest;
 import com.calma.workspace.dto.RecuResponse;
 import com.calma.workspace.dto.ReservationCentreResponse;
+import com.calma.workspace.entity.Notification;
 import com.calma.workspace.entity.Paiement;
 import com.calma.workspace.entity.Personnel;
 import com.calma.workspace.entity.Reservation;
@@ -11,6 +12,7 @@ import com.calma.workspace.entity.enums.StatutReservation;
 import com.calma.workspace.exception.ConflitException;
 import com.calma.workspace.exception.RegleMetierException;
 import com.calma.workspace.exception.RessourceIntrouvableException;
+import com.calma.workspace.repository.NotificationRepository;
 import com.calma.workspace.repository.PaiementRepository;
 import com.calma.workspace.repository.ReservationRepository;
 import com.calma.workspace.repository.UtilisateurRepository;
@@ -44,6 +46,7 @@ public class PaiementService {
     private final PaiementRepository paiementRepository;
     private final ReservationRepository reservationRepository;
     private final UtilisateurRepository utilisateurRepository;
+    private final NotificationRepository notificationRepository;
     private final ReglesReservation regles;
 
     /**
@@ -80,6 +83,10 @@ public class PaiementService {
         }
         Paiement p = paiementRepository.save(new Paiement(r, r.getMontant(), req.modePaiement(),
                 regles.maintenant(), agent));
+        notificationRepository.save(new Notification(
+                r.getClient().getEmail(),
+                "Paiement de %s DT enregistré pour la réservation #%d (reçu %s)."
+                        .formatted(r.getMontant(), r.getId(), p.getNumeroRecu())));
         return RecuResponse.from(p);
     }
 

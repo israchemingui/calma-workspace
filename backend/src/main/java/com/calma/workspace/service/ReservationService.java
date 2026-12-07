@@ -4,12 +4,14 @@ import com.calma.workspace.dto.Creneau;
 import com.calma.workspace.dto.ReservationRequest;
 import com.calma.workspace.dto.ReservationResponse;
 import com.calma.workspace.entity.Client;
+import com.calma.workspace.entity.Notification;
 import com.calma.workspace.entity.Reservation;
 import com.calma.workspace.entity.Salle;
 import com.calma.workspace.entity.enums.StatutReservation;
 import com.calma.workspace.exception.ConflitException;
 import com.calma.workspace.exception.RegleMetierException;
 import com.calma.workspace.exception.RessourceIntrouvableException;
+import com.calma.workspace.repository.NotificationRepository;
 import com.calma.workspace.repository.PaiementRepository;
 import com.calma.workspace.repository.ReservationRepository;
 import com.calma.workspace.repository.SalleRepository;
@@ -38,6 +40,7 @@ public class ReservationService {
     private final SalleRepository salleRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final PaiementRepository paiementRepository;
+    private final NotificationRepository notificationRepository;
     private final ReglesReservation regles;
     private final TarificationService tarification;
 
@@ -50,7 +53,15 @@ public class ReservationService {
         Reservation r = new Reservation(client, salle, req.nature(), req.mode(),
                 creneau.debut(), creneau.fin(), req.nombrePersonnes());
         r.setMontant(tarification.calculerPrix(salle.getType(), req.mode(), creneau.debut(), creneau.fin()));
-        return versReponse(reservationRepository.save(r), false);
+        Reservation saved = reservationRepository.save(r);
+        notificationRepository.save(new Notification(
+                client.getEmail(),
+                "Réservation #%d confirmée : %s le %s (%s – %s)."
+                        .formatted(saved.getId(), salle.getNom(),
+                                saved.getDebut().toLocalDate(),
+                                saved.getDebut().toLocalTime(),
+                                saved.getFin().toLocalTime())));
+        return versReponse(saved, false);
     }
 
     @Transactional
@@ -76,6 +87,10 @@ public class ReservationService {
         Reservation r = trouverReservation(id, trouverClient(emailClient));
         verifierModifiable(r);
         r.annuler(regles.maintenant());
+        notificationRepository.save(new Notification(
+                r.getClient().getEmail(),
+                "Réservation #%d annulée (%s)."
+                        .formatted(r.getId(), r.getSalle().getNom())));
         return versReponse(r, false);
     }
 
@@ -144,6 +159,14 @@ public class ReservationService {
 
     private ReservationResponse versReponse(Reservation r, boolean payee) {
         return ReservationResponse.from(r, payee, !payee && estModifiable(r));
+    }
+
+    @Transactional
+    public ReservationResponse marquerPresence(Long id, boolean present) {
+        Reservation r = reservationRepository.findById(id)
+                .orElseThrow(() -> new RessourceIntrouvableException("Réservation introuvable : " + id));
+        r.setPresent(present);
+        return versReponse(reservationRepository.save(r), paiementRepository.existsByReservationId(r.getId()));
     }
 
     private Salle verrouillerSalle(Long salleId) {

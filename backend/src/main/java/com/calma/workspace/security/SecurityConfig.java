@@ -50,6 +50,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/personnel/**").hasRole("GERANT")
                 .requestMatchers(HttpMethod.GET, "/api/salles/**", "/api/equipements/**").authenticated()
                 .requestMatchers("/api/salles/**", "/api/equipements/**").hasRole("GERANT")
+                .requestMatchers(HttpMethod.PATCH, "/api/reservations/*/presence").hasAnyRole("AGENT_SUIVI", "GERANT")
+                .requestMatchers("/api/dashboard/**").hasRole("GERANT")
                 .requestMatchers("/api/reservations/**").hasRole("CLIENT")
                 // Sprint 3
                 .requestMatchers(HttpMethod.GET, "/api/tarifs/**").authenticated()

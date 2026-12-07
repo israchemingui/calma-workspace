@@ -53,4 +53,10 @@ public class ReservationController {
     public ReservationResponse annuler(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         return reservationService.annuler(id, jwt.getSubject());
     }
+
+    /** Extension facultative : suivi des présences par l'agent de suivi ou le gérant. */
+    @PatchMapping("/{id}/presence")
+    public ReservationResponse marquerPresence(@PathVariable Long id, @RequestParam boolean present) {
+        return reservationService.marquerPresence(id, present);
+    }
 }

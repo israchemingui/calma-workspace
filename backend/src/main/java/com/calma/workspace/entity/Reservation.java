@@ -63,6 +63,9 @@ public class Reservation {
     @Column(precision = 10, scale = 3)
     private BigDecimal montant;
 
+    @Column(name = "present")
+    private Boolean present;
+
     @Column(name = "date_creation", nullable = false, updatable = false)
     private LocalDateTime dateCreation;
 
