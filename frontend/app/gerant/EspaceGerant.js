@@ -8,15 +8,23 @@ import { btnPrimary, card } from "@/lib/styles";
 import Salles from "./Salles";
 import Personnel from "./Personnel";
 import Equipements from "./Equipements";
+import Tarifs from "./Tarifs";
+import Occupation from "./Occupation";
+import PlanningJour from "@/components/app/PlanningJour";
+import Dashboard from "./Dashboard";
 
 const TABS = [
+  { value: "dashboard", label: "Tableau de bord" },
   { value: "salles", label: "Salles" },
+  { value: "tarifs", label: "Tarifs" },
+  { value: "planning", label: "Planning du jour" },
+  { value: "occupation", label: "Occupation" },
   { value: "personnel", label: "Personnel" },
   { value: "equipements", label: "Équipements" },
 ];
 
 export default function EspaceGerant() {
-  const [tab, setTab] = useState("salles");
+  const [tab, setTab] = useState("dashboard");
 
   return (
     <AppShell title="Espace gérant">
@@ -29,7 +37,11 @@ export default function EspaceGerant() {
         ) : (
           <>
             <Tabs tabs={TABS} value={tab} onChange={setTab} />
+            {tab === "dashboard" && <Dashboard />}
             {tab === "salles" && <Salles />}
+            {tab === "tarifs" && <Tarifs />}
+            {tab === "planning" && <PlanningJour />}
+            {tab === "occupation" && <Occupation />}
             {tab === "personnel" && <Personnel moi={utilisateur} />}
             {tab === "equipements" && <Equipements />}
           </>

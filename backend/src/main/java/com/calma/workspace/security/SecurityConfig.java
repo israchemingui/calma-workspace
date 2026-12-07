@@ -50,7 +50,15 @@ public class SecurityConfig {
                 .requestMatchers("/api/personnel/**").hasRole("GERANT")
                 .requestMatchers(HttpMethod.GET, "/api/salles/**", "/api/equipements/**").authenticated()
                 .requestMatchers("/api/salles/**", "/api/equipements/**").hasRole("GERANT")
+                .requestMatchers(HttpMethod.PATCH, "/api/reservations/*/presence").hasAnyRole("AGENT_SUIVI", "GERANT")
+                .requestMatchers("/api/dashboard/**").hasRole("GERANT")
                 .requestMatchers("/api/reservations/**").hasRole("CLIENT")
+                // Sprint 3
+                .requestMatchers(HttpMethod.GET, "/api/tarifs/**").authenticated()
+                .requestMatchers("/api/tarifs/**").hasRole("GERANT")
+                .requestMatchers("/api/paiements/**").hasAnyRole("AGENT_PAIEMENT", "GERANT")
+                .requestMatchers("/api/planning/**").hasAnyRole("AGENT_SUIVI", "GERANT")
+                .requestMatchers("/api/occupation/**").hasRole("GERANT")
                 .anyRequest().authenticated())
             .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();

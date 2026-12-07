@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Badge, Empty, Field, Notice } from "@/components/app/ui";
 import { api } from "@/lib/api";
-import { HORAIRES, NATURE, STATUT, TYPE_SALLE, formatDate, formatHeure, todayIso } from "@/lib/labels";
+import { HORAIRES, NATURE, STATUT, TYPE_SALLE, formatDate, formatHeure, formatMontant, todayIso } from "@/lib/labels";
 import { btnPrimary, btnSecondary, card } from "@/lib/styles";
 
 /** US3.3 : historique, modification et annulation de ses réservations. */
@@ -55,8 +55,17 @@ export default function MesReservations({ version }) {
                     {TYPE_SALLE[r.typeSalle]} · {NATURE[r.nature]} · {r.nombrePersonnes} pers.
                   </p>
                 </div>
-                <Badge tone={r.statut === "CONFIRMEE" ? "success" : "muted"}>{STATUT[r.statut]}</Badge>
+                <div className="flex flex-col items-end gap-2">
+                  <div className="flex gap-2">
+                    <Badge tone={r.statut === "CONFIRMEE" ? "success" : "muted"}>{STATUT[r.statut]}</Badge>
+                    {r.payee && <Badge tone="dark">Payée</Badge>}
+                  </div>
+                  <p className="text-lg font-semibold tabular-nums">{formatMontant(r.montant)}</p>
+                </div>
               </div>
+              {r.payee && r.statut === "CONFIRMEE" && (
+                <p className="mt-3 text-xs text-muted">Réservation payée : pour la modifier ou l&apos;annuler, adressez-vous à l&apos;accueil.</p>
+              )}
               {r.modifiable && enEdition !== r.id && (
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button type="button" onClick={() => setEnEdition(r.id)} className={btnSecondary}>Modifier</button>

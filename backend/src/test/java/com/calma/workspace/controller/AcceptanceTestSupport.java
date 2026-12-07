@@ -62,6 +62,32 @@ abstract class AcceptanceTestSupport {
         return ((Number) JsonPath.read(reponse, "$.id")).longValue();
     }
 
+    /** Le gérant crée un compte agent (AGENT_SUIVI, AGENT_PAIEMENT...) ; renvoie le jeton de l'agent. */
+    protected String nouvelAgent(String email, String role) throws Exception {
+        String body = """
+                {"nom":"Agent","prenom":"Test","email":"%s","motDePasse":"MotDePasse1","role":"%s"}"""
+                .formatted(email, role);
+        mvc.perform(post("/api/personnel").header("Authorization", bearer(tokenGerant()))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated());
+        return connecter(email, "MotDePasse1");
+    }
+
+    /** Réservation par un client ; heureDebut / heureFin à null pour une réservation à la journée. */
+    protected ResultActions reserver(String token, long salleId, String nature, String mode, String date,
+                                     String heureDebut, String heureFin, int personnes) throws Exception {
+        String body = """
+                {"salleId":%d,"nature":"%s","mode":"%s","date":"%s",
+                 "heureDebut":%s,"heureFin":%s,"nombrePersonnes":%d}"""
+                .formatted(salleId, nature, mode, date, texteJson(heureDebut), texteJson(heureFin), personnes);
+        return mvc.perform(post("/api/reservations").header("Authorization", bearer(token))
+                .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    private static String texteJson(String valeur) {
+        return valeur == null ? "null" : "\"" + valeur + "\"";
+    }
+
     protected static long id(ResultActions resultat) throws Exception {
         return ((Number) JsonPath.read(resultat.andReturn().getResponse().getContentAsString(), "$.id")).longValue();
     }

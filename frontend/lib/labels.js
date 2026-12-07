@@ -32,6 +32,12 @@ export const TYPE_PROFIL = {
   ENTREPRENEUR: "Entrepreneur",
 };
 
+export const MODE_PAIEMENT = {
+  ESPECES: "Espèces",
+  CARTE_BANCAIRE: "Carte bancaire",
+  CHEQUE: "Chèque",
+};
+
 export const STATUT = {
   CONFIRMEE: "Confirmée",
   ANNULEE: "Annulée",
@@ -61,4 +67,31 @@ export function natureParDefaut(naturesAcceptees, nombrePersonnes) {
   return (
     naturesAcceptees.find((n) => NATURES_INDIVIDUELLES.includes(n) === individuelle) ?? naturesAcceptees[0]
   );
+}
+
+/** Montant en dinars tunisiens, au millime : 18,750 DT. */
+export function formatMontant(montant) {
+  if (montant == null) return "—";
+  return `${Number(montant).toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} DT`;
+}
+
+/** Date + heure lisibles : 4 déc. 2026, 14:05. */
+export function formatDateHeure(isoDateTime) {
+  return new Date(isoDateTime).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+/** Décale une date ISO (AAAA-MM-JJ) d'un nombre de jours. */
+export function decalerJours(isoDate, jours) {
+  const d = new Date(`${isoDate}T12:00:00`);
+  d.setDate(d.getDate() + jours);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Prix estimé d'une réservation (le serveur reste la référence) : tarif horaire × heures, ou tarif journalier. */
+export function estimerPrix(tarif, journee, heureDebut, heureFin) {
+  if (!tarif) return null;
+  if (journee) return Number(tarif.tarifJournalier);
+  const minutes = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+  const duree = (minutes(heureFin) - minutes(heureDebut)) / 60;
+  return duree > 0 ? Number(tarif.tarifHoraire) * duree : null;
 }

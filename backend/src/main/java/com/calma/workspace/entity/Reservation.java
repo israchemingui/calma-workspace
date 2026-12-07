@@ -8,11 +8,13 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
  * Réservation d'une salle par un client sur un créneau [debut, fin[ (US3.2, US3.3).
  * Seules les réservations CONFIRMEE occupent la salle.
+ * Le montant est calculé à partir du tarif du type de salle au moment de la réservation (US4.1).
  */
 @Entity
 @Table(name = "reservations", indexes = {
@@ -56,6 +58,13 @@ public class Reservation {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 15)
     private StatutReservation statut = StatutReservation.CONFIRMEE;
+
+    /** Prix figé à la réservation, en dinars (vide seulement pour les réservations antérieures au Sprint 3). */
+    @Column(precision = 10, scale = 3)
+    private BigDecimal montant;
+
+    @Column(name = "present")
+    private Boolean present;
 
     @Column(name = "date_creation", nullable = false, updatable = false)
     private LocalDateTime dateCreation;
